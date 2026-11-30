@@ -15,8 +15,8 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('should say the server is running', () => {
+      expect(appController.getHello()).toBe('Chat server is running');
     });
   });
 });

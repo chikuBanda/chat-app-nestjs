@@ -1,73 +1,40 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Chat app with video calls
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A one-to-one chat app with video calls. I built it to learn WebRTC and real-time messaging, end to end: the signalling server, the call flow, and the web client.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+This repo is the **backend** (NestJS). The web client is in [chat-app-react](https://github.com/chikuBanda/chat-app-react).
 
-## Description
+## How it works
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Messages and calls go through a Socket.IO gateway** (`src/socket/socket.controller.ts`). Each client registers with its user id, and the server forwards events to the right person.
+- **Call signalling:**
+  1. `call`
+  2. `accept-call` or `reject-call`
+  3. `ready-for-offer`
+  4. `offer` and `answer`
+  5. `new-ice-candidate`
 
-## Installation
+  The server only relays these messages. The video and audio go directly between the two browsers over WebRTC.
+- **TURN servers:** `GET /chat/get_ice_servers` returns ICE/TURN credentials from Metered, so calls can still connect when both users are behind a NAT or firewall.
+- **Web client** (React, TypeScript, Vite, Tailwind):
+  - sign-in with Firebase Auth (email or Google);
+  - conversations and messages stored in Firestore;
+  - push notifications with Firebase Cloud Messaging;
+  - a call screen with a ringtone, and accept/reject.
+
+## Run it
 
 ```bash
-$ npm install
+npm install
+cp .env.example .env   # then add your Metered domain and API key
+npm run start:dev      # http://localhost:3000, Socket.IO namespace /events
 ```
 
-## Running the app
+Then run the web client and point `VITE_SIGNALING_SERVER_URL` at this server.
 
-```bash
-# development
-$ npm run start
+## What I'd do next
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Test
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+- Keep the connected-clients list in Redis instead of in memory, so more than one server instance can run.
+- Authenticate socket connections with the Firebase token, instead of trusting the id the client sends.
+- Group calls.
+- Finish the React Native app ([chat-app-react-native](https://github.com/chikuBanda/chat-app-react-native) is only a starting point).
