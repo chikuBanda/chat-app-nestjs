@@ -1,5 +1,5 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { AxiosResponse } from 'axios';
 import { Observable, map } from 'rxjs';
 
@@ -8,7 +8,14 @@ export class ChatService {
     constructor (private readonly httpService: HttpService) {}
 
     fetchIceServers(): Observable<AxiosResponse<IceServer[]>> {
-        return this.httpService.get('https://chikubanda.metered.live/api/v1/turn/credentials?apiKey=3ae8583091695c25f340f51b4f41d8e57779')
+        // TURN credentials come from Metered. The domain and API key are read from the
+        // environment (see .env.example) so they are never committed.
+        const domain = process.env.METERED_DOMAIN
+        const apiKey = process.env.METERED_API_KEY
+        if (!domain || !apiKey) {
+            throw new InternalServerErrorException('TURN credentials are not configured')
+        }
+        return this.httpService.get(`https://${domain}/api/v1/turn/credentials`, { params: { apiKey } })
                     .pipe(
                         map(response => response.data)
                     )

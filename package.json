@@ -1,7 +1,7 @@
 {
-  "name": "first_app",
+  "name": "chat-app-nestjs",
   "version": "0.0.1",
-  "description": "",
+  "description": "Signalling and chat server for a WebRTC video chat app",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
